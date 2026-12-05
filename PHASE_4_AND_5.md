@@ -49,8 +49,13 @@ which analyses are worth doing and which numbers belong in the paper.
   architecture. [`results/protocol_collapse.md`](results/protocol_collapse.md)
 - **Graph augmentation located the S1 bottleneck.** DropEdge and atom-feature masking cut
   memorisation substantially (training loss 0.040 → ~0.12) and bought nothing on
-  validation. So what limits S1 is how few distinct drugs the split leaves to train on
-  (~1,023), not overfitting to them.
+  validation. So what limits S1 is how few distinct drugs the split leaves to train on,
+  not overfitting to them. Be precise about that count: the 60/20/20 drug partition puts
+  1,023 drugs (exactly 0.6 x 1,705) in the training group, but only **997-1,006 distinct
+  drugs actually occur in a training pair**, depending on the seed, because some training-
+  group drugs have no within-group partner. Quote 997-1,006 for "drugs seen in training";
+  1,023 is the partition size, not the realised count. Transductive, for contrast, sees
+  1,671 of 1,705 drugs (98%), which is why it is memorisable.
   [`results/round1c_augmentation.md`](results/round1c_augmentation.md)
 - **Prior adjustment is a negative result for the GNN and a real gain for the RF.** An
   apparent +0.021 was an artifact of how Macro-F1 was averaged. Finding that is why the

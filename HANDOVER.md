@@ -139,6 +139,16 @@ needs weakening, and it is much better to find that now than after the paper is 
   `git pull`.
 - **Checkpoints are written every epoch to `<run>_last.pt`** so interrupted Colab sessions
   resume. Deleting it forces a retrain from scratch.
+- **`adjust_rf.py` trusts its probability cache blindly.** `adjust.py` stamps each cached
+  logit file with the checkpoint's size and mtime and recomputes when either changes
+  ([`src/adjust.py:61`](src/adjust.py)); `adjust_rf.py` only checks `cache.exists()`
+  ([`src/adjust_rf.py:38`](src/adjust_rf.py)). A bad cache is therefore used silently and
+  for ever. This has already happened once: `results/logits/RF_S1_seed4.npz` scored 0.218830
+  at tau = 0 where `baseline_metrics.csv` says 0.218417. Two fresh fits both returned
+  0.218417 exactly, and `predict()` agreed with a manual `argmax`, so `fit_rf` is
+  deterministic and the cache file simply was not produced by the current code. Regenerated
+  2026-12-02. If an RF number ever disagrees with `baseline_metrics.csv` at tau = 0, delete
+  the cache rather than looking for the bug in the model.
 
 ## Where things are
 

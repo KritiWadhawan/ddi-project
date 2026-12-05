@@ -203,7 +203,8 @@ stand: one seed, and the regime where the task is easiest.
 ### Graph augmentation: a negative result that locates the bottleneck
 
 DropEdge (20% of bonds) and atom-feature masking (15% of atoms) were added to test whether
-the cold-start ceiling comes from the encoder memorising its ~1,023 training drugs. Both
+the cold-start ceiling comes from the encoder memorising the 997-1,006 distinct drugs that
+occur in its training pairs. Both
 cut memorisation substantially — final training loss rose from 0.040 to ~0.12 on seed 0 —
 and validation did not move; all four variants of the round, including one with class
 weighting removed, lost on S1 test on all three seeds.

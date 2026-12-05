@@ -90,6 +90,17 @@ gain **survives the fixed label set**, so it is real and not a divisor effect:
 > does not change and is now demonstrably insensitive to the defect — but the selected
 > `tau` is defensible if a reviewer asks how it was chosen, which it previously was not.
 >
+> **Seed-4 cache correction (2026-12-02).** A review of Task 1 found that seed 4's cached RF
+> probabilities scored 0.218830 at `tau = 0` where [`baseline_metrics.csv`](baseline_metrics.csv)
+> records 0.218417; seeds 0–3 matched exactly. Two independent refits of
+> `fit_rf` on that split both returned **0.218417**, and sklearn's `predict()` agreed with a
+> manual `argmax` of `predict_proba`, so `fit_rf` is deterministic and tie-breaking was not
+> the cause — the cache file had simply not been produced by the current code. It was deleted
+> and regenerated. The five-seed adjusted bar is unchanged at 4 dp (0.31498 → 0.31497), so no
+> reported figure moves. The reproducibility lesson is recorded in
+> [`HANDOVER.md`](../HANDOVER.md): `adjust_rf.py` validates its cache only with
+> `cache.exists()`, unlike `adjust.py`, so a bad cache is trusted indefinitely.
+>
 > The GNN figure below (0.3202) is the round-1b checkpoint, which is what this experiment's
 > cached logits came from. That run was later superseded by a re-run under the corrected
 > checkpoint-selection rule, scoring 0.3274 on the same three seeds. The conclusion here —

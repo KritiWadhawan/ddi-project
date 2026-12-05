@@ -1,7 +1,8 @@
 # Round 1c: graph augmentation does not help cold start, and explains why
 
 **Summary.** DropEdge and atom-feature masking were added to test whether the S1 cold-start
-ceiling is caused by the encoder memorising its ~1,023 training drugs. Both reduced
+ceiling is caused by the encoder memorising the 997-1,006 distinct drugs that occur in its
+training pairs. Both reduced
 memorisation substantially and neither improved generalisation; every variant lost on S1
 test on all three seeds. The informative part is the combination: the intervention worked
 on the training side and produced no validation gain, which points at drug coverage rather
@@ -70,7 +71,8 @@ wherever noise puts it.
 So the original reading of the S1 logs — "training loss reaches 0.04 while validation
 plateaus, therefore the encoder is memorising molecules" — was half right. It *is*
 memorising, and stopping it changes nothing, because the capacity freed up has nothing
-further to learn from ~1,023 drugs. On S1 both drugs in a test pair are unseen, and the
+further to learn from the 997-1,006 drugs that occur in training pairs. On S1 both drugs
+in a test pair are unseen, and the
 graph encoder has too little coverage to learn chemistry that transfers under that
 condition; the fingerprint carries what transfers, which is also why the Morgan + Random
 Forest baseline is so hard to beat in this regime. That is a statement about the data, and

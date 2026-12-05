@@ -9,3 +9,6 @@ results/logits/
 
 # generated handover document (regenerate from PHASE_4_AND_5.md)
 *.docx
+
+# LaTeX upload bundle (rebuild: Compress-Archive main.tex,fig -> paper.zip)
+paper/paper.zip

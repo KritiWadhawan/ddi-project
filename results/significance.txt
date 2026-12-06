@@ -1,0 +1,24 @@
+
+=== S1, both drugs unseen, prior-adjusted RF vs GNN (tau_GNN = 0) (n = 5 partitions) ===
+  GNN mean      0.3138  (sd 0.0425)
+  RF  mean      0.3150  (sd 0.0272)
+  paired diff   -0.0012  (sd 0.0253)
+  per partition [ 0.0346  0.0014  0.0002 -0.0056 -0.0365]
+  GNN ahead on  3/5
+  95% CI (t)    [-0.0326, +0.0302]
+  95% CI (boot) [-0.0218, +0.0199]
+  paired t      t = -0.107, p = 0.920
+  Wilcoxon      W = 7.0, p = 1.0000   (n=5: smallest attainable p is 0.0625)
+  detectable    |diff| >= 0.0420 at 80% power
+
+=== S2, one drug unseen, both prior-adjusted (n = 5 partitions) ===
+  GNN mean      0.5902  (sd 0.0165)
+  RF  mean      0.5964  (sd 0.0095)
+  paired diff   -0.0062  (sd 0.0083)
+  per partition [-0.018  -0.0091 -0.0076  0.0023  0.0013]
+  GNN ahead on  2/5
+  95% CI (t)    [-0.0166, +0.0041]
+  95% CI (boot) [-0.0124, -0.0001]
+  paired t      t = -1.666, p = 0.171
+  Wilcoxon      W = 3.0, p = 0.3125   (n=5: smallest attainable p is 0.0625)
+  detectable    |diff| >= 0.0139 at 80% power

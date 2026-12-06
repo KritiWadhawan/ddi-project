@@ -24,30 +24,53 @@ Must fill in:
 - `[Institution]`, `[City]`, `[email]` in the author block (two authors).
 - `[repository URL]` in the Data and Code Availability section.
 
-Must verify — three bibliography entries are marked `% VERIFY` because the author lists were
-not confirmed against the published record:
+All three previously unverified citations have been checked against their sources and are
+now correct. Two were wrong in more than the author list, so do not restore anything from
+an earlier draft:
 
-- `mgddi` — MGDDI (co-attention readout we adopt)
-- `autoddi` — AutoDDI (the searched encoder cell)
-- `colddi` — ColdDDI, arXiv:2610.05590
+- **`autoddi`** — the title is "AutoDDI: Drug–Drug Interaction Prediction With Automated
+  Graph Neural Network", in **IEEE J. Biomed. Health Inform.** (2024),
+  doi 10.1109/JBHI.2024.3349570. The earlier entry said "differentiable … architecture
+  search" in IEEE/ACM TCBB. Both were wrong: the search is reinforcement-learning based,
+  not differentiable.
+- **`mgddi`** — journal is **Methods** (2024), doi 10.1016/j.ymeth.2024.05.010, not
+  Briefings in Bioinformatics as the earlier entry said.
+- **`colddi`** — "ColdDDI: Evaluating Knowledge Utilization in Cold-Start Drug–Drug
+  Interaction Prediction", Liang et al., **NeurIPS 2026** (poster), arXiv:2610.05590,
+  submitted 4 Oct 2026.
 
-Look each up and paste the full author list. Everything else in the bibliography is
-confirmed.
+Two small things still unconfirmed, both cosmetic: volume/issue/page numbers for `mgddi`
+and `autoddi`. The IEEE and Elsevier pages are gated and would not load. Add them from a
+library proxy if you have one.
+
+One factual correction this turned up, already applied to Section II: ColdDDI's DeepDDI
+result is **not** the best both-unseen AUC of the eight baselines, as an earlier draft
+said. DeepDDI (0.672) beats SSI-DDI, HDN-DDI, TIGER and MKG-FENN, but DSN-DDI (0.711) and
+EmerGNN (0.707) beat DeepDDI. Those AUC values come from a summary of ColdDDI's Table 3
+rather than the table read directly — **check them against the PDF before relying on the
+exact numbers.** The claim in our text ("outperforms several of the graph models … though
+two score higher still") is safe either way.
 
 ## Page budget
 
-Estimated at roughly 5.9 pages: 4.2 pages of body text, six small tables, one
-double-column figure, 17 references. The target is 6. If the first compile overflows, trim
-in this order — each item is self-contained and none of them carries a result:
+**Estimated at roughly 6.3 pages against a 6-page target, so expect to trim once.** That
+breaks down as 4.6 pages of body text, six small tables, two in-text tables, one
+double-column figure and 17 references. The estimate is arithmetic from a word count —
+nobody has compiled this — so treat the first Overleaf build as the real number.
+
+If it overflows, trim in this order. Each item is self-contained and none carries a result:
 
 1. The majority-class row of Table II (keep one sentence in the text instead).
-2. Section VI-F's closing paragraph about S1 quartiles being undefined — move to a footnote.
-3. The resampling detail in Section VI-G ("best of 30 … best of 10") — one sentence.
-4. The last paragraph of Related Work can lose its final sentence.
-5. Collapse `Mean ΔF1` rows of Table V from three to one (rare classes only).
+2. Collapse the `Mean ΔF1` rows of Table V from three to one (rare classes only).
+3. Table I's "Pairs retained" and "Classes present in test" rows — both are restated in
+   the surrounding text.
+4. The last paragraph of Section IV-A (why the 4-cell model was chosen over the 8-cell).
+5. The closing "ratio-based" paragraph of Section VI-C — one clause in the preceding
+   sentence does the same job.
 
-Do **not** trim: Table III (per-partition S1), the retention table in VI-B, or any item in
-Limitations. Those are the paper's defence.
+Do **not** trim: Table III (per-partition S1), the retention table in VI-C, the confidence
+intervals in VI-B, or any item in Limitations. Those are the paper's defence, and two of
+them exist specifically because a reviewer will ask.
 
 ## What each number traces back to
 
@@ -55,6 +78,7 @@ Limitations. Those are the paper's defence.
 |---|---|
 | Table I | `results/split_stats.csv` |
 | Table II, Fig. 1 | `results/gnn_metrics.csv`, `results/baseline_metrics.csv`, `results/adjusted_rf_metrics.csv`, `results/adjusted_{gnn,rf}_metrics_{S2,transductive}.csv`, summarised in `results/task2_summary.csv` |
+| §VI-B confidence intervals | `results/significance.txt`, produced by `src/significance.py` |
 | Table III | `results/adjusted_rf_metrics.csv` and `results/gnn_metrics.csv`, narrated in `results/protocol_collapse.md` |
 | Table IV | `results/per_class_gap.csv` (from `results/per_class_f1.csv` and `results/per_class_f1_rf.csv`) |
 | Table V | `results/drug_familiarity.txt`, transductive and S2 panels. The S1 panel is undefined — both drugs are unseen, so the familiarity count is constant — and `src/drug_familiarity.py` now skips it |

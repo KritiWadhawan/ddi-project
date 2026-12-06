@@ -1,0 +1,31 @@
+# Produced by src/drug_familiarity.py. The transductive and S2 panels below are
+# verbatim from the original run; the S1 panel was invalid and has been replaced by
+# the note explaining why. Regenerating this file needs the S2 and transductive
+# prediction caches in results/logits/, which are gitignored.
+
+drugs in training / total: {'transductive0': (1671, 1705)} {'S10': 997, 'S11': 1002, 'S12': 997, 'S13': 1006, 'S14': 997, 'S20': 997, 'S21': 1002, 'S22': 997, 'S23': 1006, 'S24': 997}
+
+S1: not reported -- quartiles are undefined.
+  On S1 both drugs of a test pair are unseen, so the familiarity count is identically
+  zero. Ranking a constant with method='first' makes qcut split on row order, which on
+  pooled data splits by seed, so the four 'quartiles' the pre-fix script printed here
+  (8561 + 8560*3 = 34,241 pairs = the five S1 test sets) were the seeds, not a
+  familiarity gradient. The Spearman correlation came back nan for the same reason.
+  src/drug_familiarity.py now skips S1; the invalid panel has been deleted from this
+  file rather than left in to be misread.
+
+S2: familiarity quartiles (training pair count of seen drug)
+ bin  fam_min  fam_max  n_pairs  acc_GNN  acc_RF  acc_edge  macroF1_edge
+   0        1      158    54691   0.7152  0.7592   -0.0439       -0.0141
+   1      158      225    54691   0.7398  0.7635   -0.0237        0.0056
+   2      225      311    54690   0.6799  0.7019   -0.0221        0.0257
+   3      311      546    54691   0.6444  0.6799   -0.0355        0.0187
+  pair-level Spearman(fam, GNN-correct minus RF-correct) = +0.0051 p=0.0178
+
+transductive: familiarity quartiles (training pair count of seen drug)
+ bin  fam_min  fam_max  n_pairs  acc_GNN  acc_RF  acc_edge  macroF1_edge
+   0        0      104     9550   0.9693  0.9060    0.0634        0.0846
+   1      104      168     9549   0.9731  0.8974    0.0757        0.1451
+   2      168      221     9549   0.9685  0.8912    0.0773        0.2316
+   3      221      517     9550   0.9355  0.8220    0.1135        0.1780
+  pair-level Spearman(fam, GNN-correct minus RF-correct) = +0.0598 p=1.4e-31

@@ -77,12 +77,50 @@ after.
 
 # Phase 4 — the analysis
 
-Three tasks. **Task 1 is now the priority** — Task 3 was resolved on 2026-11-27 and what it
-found is written into that section, including the fact that the two published figures we
-were worried about are not comparable quantities at all. Task 2 is for the reviewer who
-asks why the baseline only got its best form in one regime of three.
+**All three tasks are now resolved**; each section opens with a box giving its outcome, and
+the brief that follows the box is kept for its reasoning rather than as instructions. Task 3
+closed on 2026-11-27 (the two published figures we were worried about are not comparable
+quantities at all); Tasks 1 and 2 closed on 2026-12-06. Phase 4 is finished and the results
+are written up in [`paper/main.tex`](paper/main.tex). What is left is Phase 5: compiling the
+paper, the author block, and three citations whose author lists need confirming.
 
 ## Task 1 — Per-class F1 against training frequency
+
+> **Resolved, 2026-12-06. Run by Jannat; outcome below. Everything after this box is the
+> brief as written and is kept for the reasoning, not as instructions.**
+>
+> **The predicted pattern did not appear.** Mean per-class F1 difference (GNN − RF) by
+> thirds of training frequency, from [`results/per_class_gap.csv`](results/per_class_gap.csv):
+> transductive +0.233 / +0.110 / +0.085 (rare / middle / common), S2 −0.013 / −0.015 /
+> −0.013, S1 +0.111 / +0.020 / +0.031. Neither the Spearman correlation nor the weighted
+> slope shows a trend in training frequency. **The class-frequency form of the memorisation
+> test is therefore negative, and it is reported as such.**
+>
+> **The brief below was the wrong test, and that is my error, not a failed experiment.**
+> The thesis is that the GNN memorises *drug identity*. Class frequency is a property of
+> the label, not of the drugs, so it was always going to have little power to detect that.
+> Two tests with the right unit of analysis were run instead, and both are positive:
+>
+> - **Per-class agreement split by protocol**, computed from the same files. The GNN has
+>   the higher F1 on **70 of 84** classes transductively (83%) but only **31 of 86** on S2
+>   (36%), with the mean difference uniformly slightly negative on S2 across rare, middle
+>   and common classes. The advantage does not survive in some classes and vanish in
+>   others — it disappears across the board, which is what a lost lookup table looks like
+>   and not what a lost chemical insight would look like. This is Table IV of the paper.
+> - **Drug familiarity**, which is the directly targeted test: see Task 2's box.
+>
+> So the per-class data did carry the evidence; the frequency axis was the wrong way to
+> cut it. The negative frequency result stays in the record because this project reports
+> the analyses that fail.
+>
+> `results/per_class_gap.png` (Jannat's three-panel frequency plot) is in the repo but is
+> **not used in the paper**: it is a picture of the null, and at six pages the space goes
+> to the protocol-split result instead. Keep the file — if a reviewer asks whether we
+> checked frequency, it is the answer.
+>
+> Code reviewed and accepted: `src/rf_per_class.py` grows the forest 10 trees at a time
+> with `warm_start`, frees each batch, and averages `predict_proba` on float32 features —
+> correct, and necessary because the full forest did not fit in memory.
 
 **This is the analysis that replaces the dropped attention case studies, and it is the only
 remaining piece of evidence that speaks to the memorisation claim directly.**
@@ -184,6 +222,42 @@ scatter without carrying information.
 
 ## Task 2 — Prior adjustment on S2 and transductive
 
+> **Resolved, 2026-12-06. Run by Jannat; outcome below.** Both models now receive a
+> validation-tuned τ under all three protocols, one τ per model per protocol, shared
+> across seeds, grid −0.8 to 1.5 step 0.05, no selected τ at a grid edge. Results in
+> [`results/task2_summary.csv`](results/task2_summary.csv) and the
+> `adjusted_{gnn,rf}_metrics_*.csv` files.
+>
+> | protocol | GNN τ | GNN | RF τ | RF | GNN − RF |
+> |---|---|---|---|---|---|
+> | transductive | 0.00 | 0.9505 | 0.10 | 0.8160 | **+0.1345** |
+> | S2 | −0.30 | 0.5902 ± 0.0165 | 0.05 | 0.5964 ± 0.0095 | −0.0062 |
+> | S1 | 0.00 | 0.3138 ± 0.0425 | 0.20 | 0.3150 ± 0.0272 | −0.0012 |
+>
+> Retention with both models adjusted: S2 **GNN 62.1% / RF 73.1%**, S1 **33.0% / 38.6%**.
+> These are the numbers the paper reports, and the headline gap is now **+0.134**, the
+> adjusted figure, not the +0.142 against the RF as trained.
+>
+> **The expectation recorded below — that adjusting both models would *widen* the GNN's
+> S2 deficit — was wrong.** It narrowed it, from −0.0093 to −0.0062. The direction of the
+> result is unchanged (the RF still leads S2 on Macro-F1 and on accuracy), so nothing in
+> the argument moves, but the prediction is corrected here rather than quietly dropped.
+> The one thing adjustment does change materially is S1, where it is worth +0.045 to the
+> RF and converts an apparent GNN win into parity.
+>
+> **The seed-4 discrepancy Jannat flagged is resolved, and she was right to flag it.**
+> Her S1 run disagreed with the committed `adjusted_rf_metrics.csv` by ~0.0004 on seed 4.
+> Cause: the *committed cache* was a bad file, not her run. `fit_rf` is deterministic —
+> two independent refits both gave 0.218417, matching her value and `baseline_metrics.csv`
+> — and `predict()` agrees with `argmax` at τ = 0. The cache was deleted and regenerated;
+> seed 4 adjusted 0.301008 → 0.300957, five-seed bar 0.31498 → 0.31497. Her number was the
+> correct one. See the "Things that will bite you" note on `adjust_rf.py` trusting
+> `cache.exists()`, which is how a bad cache survives a rerun.
+>
+> No significance test was run on the five-seed differences and none is claimed. The paper
+> says "indistinguishable" on the strength of the paired per-seed spread (0.07 against a
+> 0.001 difference in means), which is the conservative reading.
+
 ### Why
 
 The RF gains on S1 from validation-tuned prior adjustment (+0.045 over five seeds,
@@ -216,6 +290,9 @@ wins without it.
   and accuracy; giving the RF its best form will widen that. Report it. The paper's argument
   is that the protocol decides the result, so a baseline that beats the model in cold start
   is evidence *for* the thesis, not against it.
+  *(Outcome: the direction held — the RF still wins S2 — but the magnitude did not. The gap
+  narrowed from −0.0093 to −0.0062 rather than widening. See the box at the top of this
+  task.)*
 
 ## Task 3 — The literature comparison
 

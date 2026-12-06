@@ -54,9 +54,13 @@ Limitations. Those are the paper's defence.
 | Paper | Source in repo |
 |---|---|
 | Table I | `results/split_stats.csv` |
-| Table II, Fig. 1 | `results/gnn_metrics.csv`, `results/baseline_metrics.csv`, `results/adjusted_rf_metrics.csv`, Task 2 adjusted-GNN sweeps |
-| Table III | `results/protocol_collapse.md` (S1 parity section) |
-| Table IV | Task 1 `per_class_gap.csv` |
-| Table V | Task 2 `drug_familiarity.txt` (transductive and S2 panels only; the S1 panel in that output is invalid and is deliberately not used) |
+| Table II, Fig. 1 | `results/gnn_metrics.csv`, `results/baseline_metrics.csv`, `results/adjusted_rf_metrics.csv`, `results/adjusted_{gnn,rf}_metrics_{S2,transductive}.csv`, summarised in `results/task2_summary.csv` |
+| Table III | `results/adjusted_rf_metrics.csv` and `results/gnn_metrics.csv`, narrated in `results/protocol_collapse.md` |
+| Table IV | `results/per_class_gap.csv` (from `results/per_class_f1.csv` and `results/per_class_f1_rf.csv`) |
+| Table V | `results/drug_familiarity.txt`, transductive and S2 panels. The S1 panel is undefined — both drugs are unseen, so the familiarity count is constant — and `src/drug_familiarity.py` now skips it |
 | Table VI | `results/protocol_collapse.md` (matched-budget ablations) |
-| Metric discussion | `results/logit_adjustment.md` |
+| Metric and τ discussion | `results/logit_adjustment.md` |
+
+Every file named above is in the repository. The scripts that produce them are
+`src/rf_per_class.py`, `src/plot_per_class.py`, `src/adjust_rf.py` and
+`src/drug_familiarity.py`.

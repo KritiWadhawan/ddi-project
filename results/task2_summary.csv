@@ -1,0 +1,7 @@
+split,version,seeds,gnn_tau,rf_tau,gnn_f1,rf_f1,gnn_sd,rf_sd,gnn_wins
+transductive,unadjusted,1,0,0,0.9505,0.8082,,,1
+transductive,adjusted,1,0.0,0.1,0.9505,0.816,,,1
+S2,unadjusted,5,0,0,0.5847,0.594,0.009,0.013,1
+S2,adjusted,5,-0.3,0.05,0.5902,0.5964,0.0165,0.0095,2
+S1,unadjusted,5,0,0,0.3138,0.2696,0.0425,0.0433,5
+S1,adjusted,5,0.0,0.2,0.3138,0.315,0.0425,0.0272,3

@@ -10,9 +10,9 @@ So: refit the RF, take predict_proba, and run the identical procedure (one share
 chosen on mean validation macro-F1 across seeds, test read once at that tau). If the RF
 gains as much, the effect is the metric, not the model.
 
-    python src/adjust_rf.py --seeds 0 1 2
+    python src/adjust_rf.py --split S2 --seeds 0 1 2 3 4
 
-Writes results/adjusted_rf_metrics.csv.
+Writes results/adjusted_rf_metrics.csv for S1, adjusted_rf_metrics_<split>.csv otherwise.
 """
 import argparse
 import csv
@@ -31,15 +31,15 @@ PROBA_DIR = ROOT / "results" / "logits"
 OUT_CSV = ROOT / "results" / "adjusted_rf_metrics.csv"
 
 
-def rf_logits(seed: int, fp_table) -> dict:
+def rf_logits(split_name: str, seed: int, fp_table) -> dict:
     """log predict_proba over all 86 classes, plus labels and the train prior."""
-    cache = PROBA_DIR / f"RF_S1_seed{seed}.npz"
+    cache = PROBA_DIR / f"RF_{split_name}_seed{seed}.npz"
     if cache.exists():
         z = np.load(cache, allow_pickle=True)
         print(f"RF seed {seed}: cached probabilities")
         return {k: z[k] for k in z.files}
 
-    train, val, test = make_split("S1", load_data(), seed)
+    train, val, test = make_split(split_name, load_data(), seed)
     print(f"RF seed {seed}: fitting on {len(train)} pairs...", flush=True)
     clf = fit_rf(train, fp_table)
 
@@ -54,7 +54,7 @@ def rf_logits(seed: int, fp_table) -> dict:
         data[f"{name}_y"] = split.Y.values - 1
     counts = np.bincount(train.Y.values - 1, minlength=N_CLASSES).astype(float)
     data["prior"] = counts / counts.sum()
-    data["meta"] = np.array(["S1", seed, 0], dtype=object)
+    data["meta"] = np.array([split_name, seed, 0], dtype=object)
 
     PROBA_DIR.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(cache, **data)
@@ -63,6 +63,7 @@ def rf_logits(seed: int, fp_table) -> dict:
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--split", choices=["S1", "S2", "transductive"], default="S1")
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--tau-min", type=float, default=-0.8)
     p.add_argument("--tau-max", type=float, default=0.3)
@@ -70,7 +71,7 @@ def main():
     args = p.parse_args()
 
     fp_table = build_fp_table()
-    runs = [rf_logits(s, fp_table) for s in args.seeds]
+    runs = [rf_logits(args.split, s, fp_table) for s in args.seeds]
     taus = np.round(np.arange(args.tau_min, args.tau_max + 1e-9, args.tau_step), 4)
 
     print("\ntau=0 (unadjusted, should match baseline_metrics.csv):")
@@ -95,7 +96,7 @@ def main():
 
     rows = []
     for s, d in zip(args.seeds, runs):
-        row = {"model": "RF+Morgan", "split": "S1", "seed": s, "tau": tau_star}
+        row = {"model": "RF+Morgan", "split": args.split, "seed": s, "tau": tau_star}
         for name in ("val", "test"):
             base = scores(d[f"{name}_y"], d[f"{name}_logits"].argmax(1), CLASSES_0BASED)
             pred = predict(d[f"{name}_logits"], d["prior"], tau_star)
@@ -117,11 +118,12 @@ def main():
             print(f"\n{name} {tag}: {base.mean():.4f} -> {adj.mean():.4f}"
                   f"   (mean change {adj.mean() - base.mean():+.4f})")
 
-    with open(OUT_CSV, "w", newline="") as f:
+    out_csv = OUT_CSV if args.split == "S1" else OUT_CSV.with_name(f"adjusted_rf_metrics_{args.split}.csv")
+    with open(out_csv, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    print(f"\nwrote {OUT_CSV.relative_to(ROOT)}")
+    print(f"\nwrote {out_csv.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

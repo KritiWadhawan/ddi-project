@@ -1,0 +1,2 @@
+model,split,seed,tau,val_acc,val_macro_f1_occurring,val_macro_f1_all86,val_macro_f1,val_micro_f1,val_macro_f1_base,val_macro_f1_occurring_base,test_acc,test_macro_f1_occurring,test_macro_f1_all86,test_macro_f1,test_micro_f1,test_macro_f1_base,test_macro_f1_occurring_base
+RF+Morgan,transductive,0,0.1,0.8806188967719978,0.8171776895459106,0.8076756233884,0.8171776895459106,0.8806188967719978,0.8044762829859173,0.8044762829859173,0.8819309911513692,0.8159584112249185,0.7969826342196878,0.8063589005046253,0.8819309911513692,0.7986729797161254,0.8081809913794128

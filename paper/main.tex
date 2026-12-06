@@ -512,11 +512,14 @@ chemical insight would look like.
 A sharper test of the same hypothesis: if the GNN's edge comes from having seen a drug many
 times, the edge should grow with the number of training pairs that drug appeared in. We
 stratified each test set into quartiles by the training-pair count of the test pair's
-\emph{seen} drug (Table~\ref{tab:fam}).
+\emph{seen} drug (Table~\ref{tab:fam}). On S2 exactly one drug is seen, so this is
+unambiguous; on transductive both are seen, and we take the less familiar of the two, a
+pair being only as familiar as its weaker drug.
 
 \begin{table}[t]
-\caption{Test accuracy by familiarity quartile of the seen partner drug, measured as its
-training-pair count. ``Edge'' is GNN $-$ RF; positive favours the GNN.}
+\caption{Test accuracy by familiarity quartile of the seen drug, measured as its
+training-pair count (on transductive, the less familiar of the two drugs). ``Edge'' is
+GNN $-$ RF; positive favours the GNN.}
 \label{tab:fam}
 \centering
 \footnotesize

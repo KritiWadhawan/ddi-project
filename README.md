@@ -18,8 +18,12 @@ single drug costs the GNN 38% of its transductive score and the fingerprint fore
 26%, so the advantage is memorised drug identity rather than transferable chemistry
 ([`results/protocol_collapse.md`](results/protocol_collapse.md)). Ablations at a matched
 epoch budget find no measurable contribution from either distinctive architectural
-component, which points the same way. Remaining: per-class F1 against class frequency, and
-the write-up.
+component, which points the same way. Two further analyses point the same way again: the
+GNN has the higher per-class F1 on 83% of interaction types transductively but only 36% on
+S2, and its accuracy edge grows monotonically with how often a drug was seen in training
+(+0.063 to +0.114 across familiarity quartiles) while going negative in every quartile on
+S2. The conference paper draft is in [`paper/main.tex`](paper/main.tex). Remaining: compile
+it, fill in the author block, and confirm three citations.
 
 Picking this up for the analysis and write-up? Start with
 [`HANDOVER.md`](HANDOVER.md) — what exists, what is still open, and what the results do

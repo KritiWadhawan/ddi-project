@@ -47,8 +47,8 @@ transductive, one drug unseen (S2), and both drugs unseen (S1) --- with five dru
 partitions each in the cold-start regimes. The GNN leads the baseline by 0.134 Macro-F1
 transductively. With a single drug unseen the GNN no longer leads --- the baseline is
 ahead on every metric we compute --- and with both unseen the two are indistinguishable ($-0.001 \pm 0.025$ paired over
-five partitions). Neither cold-start difference is individually significant at five
-partitions, and we report confidence intervals rather than rest on that. Measured
+five partitions). Neither cold-start difference is individually significant, so we report
+confidence intervals. Measured
 against each model's own transductive ceiling, the GNN retains 62.1\% on S2 where the
 fingerprint forest retains 73.1\%: the deep model degrades \emph{faster} than the
 shallow one at the first step away from the protocol it looks best under. Three
@@ -123,6 +123,7 @@ kind of result to report for this task.
 \fi
 
 \section{Related Work}
+\label{sec:related}
 
 Early neural DDI work treated the problem as classification over fixed molecular
 descriptors. DeepDDI~\cite{ryu2018deepddi} applies a deep network to structural
@@ -720,9 +721,8 @@ We therefore suggest three practices, none of them expensive:
 
 \begin{enumerate}
 \item \textbf{Report at least one drug-disjoint protocol} alongside any transductive
-result. S2 is the more informative of the two: it preserves most of the data (84\% of pairs
-here, against 44\% for S1), the collapse is already fully visible there, and differences
-remain measurable rather than being swamped by variance.
+result. S2 is the more informative of the two: it preserves most of the data, the collapse
+is already fully visible there, and differences are not swamped by partition variance.
 \item \textbf{Report multiple drug partitions with standard deviations.} Cold-start scores
 on this dataset move by $\pm0.03$--$0.04$ across partitions, which exceeds most claimed
 improvements --- including the one we would otherwise have claimed ourselves.
@@ -740,17 +740,14 @@ overstates the deep model's margin.
 
 \section{Limitations}
 
-We state these explicitly rather than leave them to be found.
-
-\textbf{One dataset.} All results are on TDC DrugBank with 86 interaction types. Whether
-the collapse has the same magnitude on other DDI benchmarks is untested here, although
+\textbf{One dataset.} All results are on TDC DrugBank with 86 interaction types; whether
+the collapse has the same magnitude elsewhere is untested here, although
 ColdDDI~\cite{colddi} reports the same qualitative effect across eight models.
 
 \textbf{Five partitions is enough to reject, not to rank.} The cold-start comparisons are
 underpowered against small differences (Section~\ref{sec:power}): we can say the GNN's
 0.134 transductive lead does not survive, and we cannot say by how much the baseline is
-ahead on S2. More partitions would sharpen that, and we would rather report the interval
-than the point estimate alone.
+ahead on S2.
 
 \ifshort\else
 \textbf{One architecture family.} We measure one GNN, albeit a representative recent one,
@@ -774,29 +771,25 @@ adjustment is worth $+0.045$ to the forest on S1 and little elsewhere, and a rea
 treat that as the step that converts an apparent GNN win into parity.
 \fi
 
-\textbf{No cross-paper table.} Published cold-start Macro-F1 figures for this task are not
-reliably comparable with ours: the averaging label set is frequently unstated, negative
-sampling and binary formulations are sometimes used in place of 86-way classification, and
-the S1/S2 labels are used with opposite meanings. We judged that an apples-to-oranges table
-would mislead more than it would inform, and report a single-codebase controlled comparison
-instead.
+\textbf{No cross-paper table.} For the reasons set out in Sections~\ref{sec:related}
+and~\ref{sec:metric}, published cold-start Macro-F1 figures for this task are not reliably
+comparable with ours, so we report a single-codebase controlled comparison instead.
 
 \section{Conclusion}
 
 A graph neural network with cross-drug attention beats a Morgan fingerprint Random Forest by
-0.134 Macro-F1 on the DDI type prediction protocol the field mostly reports, loses to it
-when one drug of a test pair is unseen, and is indistinguishable from it when both are.
+0.134 Macro-F1 on the DDI type prediction protocol the field mostly reports, no longer leads
+it when one drug of a test pair is unseen, and is indistinguishable from it when both are.
 Measured against its own ceiling it retains less than the shallow baseline does, so the part
-of its advantage that is lost first is the part that was never chemistry. Per-class
-agreement, a drug-familiarity stratification, and matched-budget ablations all point the same
-way, though each is consistent with memorisation rather than decisive for it. For a task whose motivation is the drug nobody has data on yet, the transductive
-protocol is not a mild overestimate of performance --- it is a measurement of something
-else.
+of its advantage that is lost first is the part that was never chemistry. Three diagnostics
+point the same way without being individually decisive. For a task whose motivation is the
+drug nobody has data on yet, the transductive protocol is not a mild overestimate of
+performance --- it is a measurement of something else.
 
 \section*{Data and Code Availability}
 
-All splits, per-partition metrics, per-class breakdowns, cleaning logs and analysis scripts
-required to reproduce every number in this paper are available at \url{[repository URL]}.
+All splits, metrics, per-class breakdowns, cleaning logs and analysis scripts needed to
+reproduce every number here are available at \url{[repository URL]}.
 
 \begin{thebibliography}{00}
 

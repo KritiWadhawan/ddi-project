@@ -128,11 +128,26 @@ result survives, and no `\ref` dangles in either state (checked mechanically).
 Sentence-level compression across nine sections bought 0.27 of a page. There is no two
 pages of fat in this draft, which is why the switch drops whole blocks instead.
 
-**Both page counts are still unmeasured.** Compile once with `\shortfalse` and once with
-`\shorttrue` and record both numbers here. Expect roughly 7.8 and 6.4 on the calibration
-back-derived from the 8-page compile, but that calibration has been wrong twice, so treat
-both figures as unknown until the build says otherwise. If `\shorttrue` lands above 6, the
-next candidates are Table I (its sizes are all restated in the text) and the Conclusion.
+### Measured page counts
+
+Both states compiled by J.C., 7 Dec:
+
+| State | Pages | Note |
+|---|---|---|
+| `\shortfalse` | 8 | |
+| `\shorttrue` | 7 | page 7 held only references [15]–[18], about 9 lines |
+
+So the short version was one spilled column short of 6, not a page over. The 8 Dec pass cut
+85 words — roughly 10 column lines — to pull the bibliography back onto page 6:
+the throat-clearing line that opened Limitations, "No cross-paper table" reduced to one
+sentence (the argument is made in full in §II and III-C, so it was being stated three
+times), the closing sentence of the power limitation, the restated 84%/44% figures in §VII,
+and tightened wording in the abstract, the Conclusion and Data and Code Availability. No
+table was touched and no result was removed.
+
+**If it still spills by a line or two**, the next cuts in order, each applicable without
+waiting on anyone: the `ColdDDI` clause in the "One dataset" limitation; the "Drug
+partitions (seeds)" row of Table I; the second sentence of practice 3 in §VII.
 
 Do **not** cut, in either version: the confidence intervals in VI-B, the retention tabular
 in VI-C, the MDM-DDI / ColdDDI-multi-class paragraph in §II, the Macro-F1 label-set

@@ -8,7 +8,7 @@ import pandas as pd
 from pathlib import Path
 from scipy import stats
 
-R = Path(r"C:\Users\RAHUL\Desktop\ddi project\results")
+R = Path(__file__).resolve().parent.parent / "results"
 COL = "test_macro_f1_occurring"
 
 

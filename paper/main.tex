@@ -7,6 +7,15 @@
 \usepackage{booktabs}
 \usepackage{url}
 
+% ---------------------------------------------------------------------------
+% PAGE-LENGTH SWITCH.  \shortfalse = the full paper.  \shorttrue = the cut-down
+% version for a 6-page limit.  Flip this one line and recompile; nothing else
+% needs editing, and the author block and references are shared by both.
+% What \shorttrue drops is listed in paper/README.md.
+% ---------------------------------------------------------------------------
+\newif\ifshort
+\shortfalse
+
 \begin{document}
 
 \title{The Protocol Decides the Result: Cold-Start Evaluation of\\
@@ -36,17 +45,18 @@ attention and co-attention pooling is compared against a Morgan fingerprint plus
 Forest baseline on the 86-class TDC DrugBank benchmark under three protocols ---
 transductive, one drug unseen (S2), and both drugs unseen (S1) --- with five drug
 partitions each in the cold-start regimes. The GNN leads the baseline by 0.134 Macro-F1
-transductively. With a single drug unseen the baseline overtakes it on every metric we
-compute, and with both unseen the two are indistinguishable ($-0.001 \pm 0.025$ paired over
+transductively. With a single drug unseen the GNN no longer leads --- the baseline is
+ahead on every metric we compute --- and with both unseen the two are indistinguishable ($-0.001 \pm 0.025$ paired over
 five partitions). Neither cold-start difference is individually significant at five
 partitions, and we report confidence intervals rather than rest on that. Measured
 against each model's own transductive ceiling, the GNN retains 62.1\% on S2 where the
 fingerprint forest retains 73.1\%: the deep model degrades \emph{faster} than the
 shallow one at the first step away from the protocol it looks best under. Three
-independent analyses --- per-class agreement, a drug-familiarity stratification, and
-matched-budget ablations in which neither distinctive architectural component has a
-measurable effect --- all indicate that the transductive advantage is memorised
-drug-specific interaction structure rather than transferable chemistry. We argue that
+analyses --- per-class agreement, a drug-familiarity stratification, and matched-budget
+ablations in which neither distinctive architectural component has an effect we can
+resolve ---
+are each consistent with the transductive advantage being memorised drug-specific
+interaction structure rather than transferable chemistry, though none of them isolates it. We argue that
 cold-start splits with multiple drug partitions and a declared Macro-F1 label set should
 be reported as standard.
 \end{abstract}
@@ -59,12 +69,11 @@ class imbalance, reproducibility
 \section{Introduction}
 
 Co-prescription is routine, and adverse drug--drug interactions are a substantial source
-of preventable harm. Exhaustive wet-lab screening of drug pairs is infeasible: the number
-of candidate pairs grows quadratically in the number of approved compounds, and the
-clinically interesting case is a \emph{newly} approved drug, for which no interaction
-record exists at all. Computational DDI prediction is therefore attractive, and the
-literature on it has moved steadily toward graph neural networks (GNNs) that read the
-molecular graphs of both partners and attend across them.
+of preventable harm. Exhaustive wet-lab screening is infeasible --- candidate pairs grow
+quadratically in the number of approved compounds, and the clinically interesting case is
+a \emph{newly} approved drug with no interaction record at all --- so computational DDI
+prediction is attractive, and the literature has moved steadily toward graph neural
+networks (GNNs) that read both molecular graphs and attend across them.
 
 Reported numbers are high. On the 86-class TDC DrugBank benchmark, Macro-F1 scores above
 0.9 are not unusual. In this work we show that such numbers are properties of the
@@ -90,13 +99,14 @@ on validation only, and the test set read once per run.
 Our contributions are:
 
 \begin{itemize}
-\item A three-protocol comparison on TDC DrugBank in which the ranking of a deep model
-and a shallow baseline \emph{reverses} between protocols, with five drug partitions and
-standard deviations in both cold-start regimes (Section~\ref{sec:collapse}).
+\item A three-protocol comparison on TDC DrugBank in which a deep model's large
+transductive lead over a shallow baseline \emph{does not survive} either cold-start
+protocol, with five drug partitions and standard deviations in both
+(Section~\ref{sec:collapse}).
 \item A retention analysis showing the GNN loses a larger share of its own ceiling than
 the baseline does at the first step away from transductive evaluation, which is the
 precise sense in which its advantage is not transferable (Section~\ref{sec:retention}).
-\item Three convergent diagnostics for the memorisation account: per-class agreement
+\item Three diagnostics consistent with the memorisation account: per-class agreement
 between the two models by protocol, a stratification of accuracy by how many training
 pairs the \emph{seen} partner drug appeared in, and ablations of both distinctive
 architectural components at a matched epoch budget
@@ -107,17 +117,20 @@ materially stronger opponent than an unadjusted one in the long-tailed cold-star
 (Sections~\ref{sec:metric} and~\ref{sec:parity}).
 \end{itemize}
 
+\ifshort\else
 We report a negative result about our own model, and we believe it is the more useful
 kind of result to report for this task.
+\fi
 
 \section{Related Work}
 
 Early neural DDI work treated the problem as classification over fixed molecular
 descriptors. DeepDDI~\cite{ryu2018deepddi} applies a deep network to structural
 similarity profiles and predicts 86 DrugBank interaction types, the label space we use
-here. Decagon~\cite{zitnik2018decagon} instead models polypharmacy side effects as link
-prediction on a multi-relational biological network.
+here; Decagon~\cite{zitnik2018decagon} instead treats polypharmacy side effects as link
+prediction on a biological network.
 
+\ifshort\else
 Substructure-based graph models followed. SSI-DDI~\cite{nyamabo2021ssiddi} represents each
 drug by substructures extracted at successive graph attention layers and scores pairwise
 substructure interactions; GMPNN-CS~\cite{nyamabo2022gmpnn} learns size-adaptive
@@ -125,8 +138,14 @@ molecular substructures for the same purpose. Later architectures add explicit c
 attention and multi-scale pooling, including MGDDI~\cite{mgddi}, whose co-attention
 readout we adopt, while AutoDDI~\cite{autoddi} searches the encoder architecture itself.
 These models differ substantially in design and report similar, high, transductive scores.
+\fi
 
-Cold-start evaluation is not new, but it is inconsistently applied and inconsistently
+\ifshort Substructure-based graph models followed, including
+SSI-DDI~\cite{nyamabo2021ssiddi} and GMPNN-CS~\cite{nyamabo2022gmpnn}; later architectures
+add cross-drug attention and multi-scale pooling, including MGDDI~\cite{mgddi}, whose
+co-attention readout we adopt, while AutoDDI~\cite{autoddi} searches the encoder itself.
+
+\fi Cold-start evaluation is not new, but it is inconsistently applied and inconsistently
 named. SSI-DDI defines two inductive settings and reports both; much subsequent work
 reports random-pair splits only. Terminology is actively confusing: the labels S1 and S2
 are used with opposite meanings across papers, so the same name can denote
@@ -134,18 +153,33 @@ one-drug-unseen or both-drugs-unseen depending on the source. We state our conve
 explicitly in Section~\ref{sec:protocols} and never rely on a label alone. Cross-paper
 comparison is further complicated by the Macro-F1 ambiguity described in
 Section~\ref{sec:metric}: cold-start Macro-F1 figures in this literature are often
-reported without stating the averaging label set, and in at least one case the definition
-is given only in supplementary material that is not retrievable.
+reported without stating the averaging label set, and in at least one
+case~\cite{mdmddi} the definition is given only in supplementary material that is not
+retrievable.
 
 The most directly related recent work is ColdDDI~\cite{colddi}, which evaluates eight
 deep DDI baselines under cold-start conditions and reports that the degradation is real
 and largely model-independent; its Section~5.1 is titled ``Cold-Start Degradation Is Real
 and Model-Independent''. Notably, in that study DeepDDI --- the oldest and shallowest of
-the eight --- outperforms several of the graph models on the both-unseen split, including
-SSI-DDI, HDN-DDI, TIGER and MKG-FENN, though two graph models score higher still. Our result is the same phenomenon measured differently: we hold
+the eight --- outperforms five of the seven other baselines on the both-unseen split ---
+SSI-DDI, HDN-DDI, TIGER, MKG-FENN and the text-based TextDDI --- with only
+DSN-DDI and EmerGNN scoring higher. Our result is the same phenomenon measured differently: we hold
 one deep model and one non-deep baseline fixed across three protocols on a single cleaned
 dataset, report Macro-F1 over 86 types with across-partition variance, and add
 diagnostics that attribute the collapse specifically to memorised drug identity.
+
+The closest multi-class precedent is MDM-DDI~\cite{mdmddi}, which also uses the 86-type
+DrugBank label space and holds out a random 20\% of drugs, reporting a both-unseen
+Macro-F1 of 0.495 (0.460 for SSI-DDI), with S1 and S2 named oppositely to ours. We do not
+tabulate its figures beside ours. Its models train on about 80\% of drugs against roughly
+59\% here, and its Macro-F1 definition is given only in supplementary material; the 0.460
+it reports for SSI-DDI cannot be an 86-class Macro-F1 of this kind, since SSI-DDI's
+released implementation computes a \emph{binary} F1 on a negative-sampled task and discards
+the value unreported. ColdDDI's main task is likewise binary edge prediction; its
+multi-class extension (215 types) evaluates only a fine-tuned 1B language model, which
+reaches a both-unseen Macro-F1 of 0.036 with no shallow baseline for comparison. Published
+multi-class cold-start figures are therefore not commensurable, which is why we declare our
+label set (Section~\ref{sec:metric}) rather than compare against theirs.
 
 \section{Dataset and Evaluation Protocols}
 \label{sec:protocols}
@@ -164,10 +198,9 @@ The label distribution is severely long-tailed: the largest class alone is 31.8\
 pairs, while the rarest classes have fewer than ten examples. This drives every metric
 choice below.
 
-Each drug is converted to a molecular graph with RDKit~\cite{rdkit}: atoms are nodes with
-55 features (element, degree, implicit valence, formal charge, radical electrons,
-hybridisation, aromaticity, hydrogen count --- the SSI-DDI/AutoDDI scheme) and bonds are
-undirected edges.
+Each drug is converted to a molecular graph with RDKit~\cite{rdkit}: atoms are nodes
+carrying the 55-feature SSI-DDI/AutoDDI descriptor (element, degree, valence, charge,
+hybridisation, aromaticity and hydrogen count), bonds are undirected edges.
 
 \subsection{Protocols}
 
@@ -205,28 +238,34 @@ training example at all.}
 Drug partitions (seeds) & 1 & 5 & 5 \\
 Training pairs & 114{,}591 & 69{,}136 & 69{,}136 \\
 Test pairs & 38{,}198 & 43{,}753 & 6{,}848 \\
+\ifshort\else
 Pairs retained & 100\% & 84.1\% & 44.1\% \\
+\fi
 Drugs in a training pair & 1{,}671 & 997--1{,}006 & 997--1{,}006 \\
+\ifshort\else
 Classes present in test & 84 & 77--84 & 53--63 \\
+\fi
 Unseen classes in test & 0 & 4--7 & 4--6 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:protocols} gives the resulting split sizes, and two consequences deserve
-attention. First, the cold-start protocols are not merely harder --- they are
-\emph{smaller}: requiring both test drugs to be unseen discards every pair that straddles
-buckets, retaining 44\% of pairs on average. Second, 4--7 interaction types present in a
-cold-start test set have no training examples at all, so a fraction of the test labels is
-unlearnable by construction. Both effects are properties of cold-start evaluation itself
-rather than of our implementation, and they bound how high any model can score on S1.
+\ifshort\else
+Two consequences of Table~\ref{tab:protocols} deserve attention. The cold-start protocols
+are not merely harder, they are \emph{smaller}: requiring both test drugs to be unseen
+discards every straddling pair, retaining 44\% on average. And 4--7 interaction types in a
+cold-start test set have no training example at all, so some test labels are unlearnable by
+construction. Both are properties of cold-start evaluation rather than of our
+implementation, and they bound how high any model can score on S1.
+\fi
 
-Every split is checked in code for leakage. On the transductive split the training,
-validation and test sets share zero unordered pairs and zero ordered pairs pairwise; on S1
-and S2 the drug-level disjointness is verified directly. This matters because the
-transductive score we report is high enough to invite the suspicion that it is a leakage
-artefact, and it is not: transductive DDI type prediction on this dataset is simply close
-to saturated, which is itself part of the point.
+\ifshort\else
+Every split is checked in code for leakage: zero shared pairs, ordered or unordered,
+between the transductive training, validation and test sets, and drug-level disjointness
+verified directly on S1 and S2. The transductive score below is high enough to invite the
+suspicion of leakage, and it is not that --- transductive DDI type prediction on this
+dataset is close to saturated, which is part of the point.
+\fi
 
 \subsection{Metric}
 \label{sec:metric}
@@ -275,23 +314,20 @@ interaction types are directional --- and classified by an MLP
 drug's 1024-bit Morgan fingerprint~\cite{rogers2010ecfp} (radius 2) is encoded and fused
 into the classifier.
 
-The selected configuration uses 4 cells with fingerprint fusion: 1{,}574{,}148 parameters.
-It was chosen on validation Macro-F1 only. A screening sweep found that fingerprint
-fusion, not encoder depth, is what improves cold-start performance: 4 cells alone and 8
-cells alone are within noise of each other, and both are clearly behind either fused
-variant. The 4- and 8-cell fused variants were indistinguishable on validation, so the
-4-cell model was carried forward on grounds independent of the test set --- half the
-parameters, roughly 40\% less time per epoch, and a third of the across-partition variance.
+The selected configuration uses 4 cells with fingerprint fusion: 1{,}574{,}148
+parameters, chosen on validation Macro-F1 only. A screening sweep found fingerprint fusion,
+not encoder depth, to be what improves cold-start performance, and the 4- and 8-cell fused
+variants were indistinguishable on validation; the 4-cell model was carried forward for
+half the parameters and a third of the across-partition variance.
 
 \subsection{Baselines}
 
-\textbf{Morgan + Random Forest.} Each pair is represented by the concatenated 1024-bit
-Morgan fingerprints of its two drugs and classified by a Random
-Forest~\cite{breiman2001rf,pedregosa2011sklearn}. This baseline is the control for the
-central claim: it sees two bit vectors and has no mechanism whatsoever for representing
-which drug is which, or which pairs co-occur in training. Its decline across protocols
-therefore measures how much harder the \emph{task} becomes once memorisation is removed
-as an option.
+\textbf{Morgan + Random Forest.} Each pair is the concatenated 1024-bit Morgan
+fingerprints of its two drugs, classified by a Random
+Forest~\cite{breiman2001rf,pedregosa2011sklearn}. This is the control for the central
+claim: it sees two bit vectors and has no mechanism for representing which drug is which
+or which pairs co-occur in training, so its decline across protocols measures how much
+harder the \emph{task} becomes once memorisation is unavailable.
 
 \textbf{Majority class.} Always predicts the most frequent type. Included because
 accuracy above 0.30 is obtainable on this dataset with no model at all.
@@ -312,13 +348,11 @@ training class priors. One shared $\tau$ is selected per model and protocol by m
 \emph{mean validation} \texttt{macro\_f1\_occurring} across partitions --- never per
 partition, and never on test.
 
-The choice of selection metric is itself a trap worth recording. Selecting $\tau$ against
-the default-label-set Macro-F1 biases $\tau$ \emph{downward}: raising $\tau$ makes the
-model start predicting rare types, which adds their near-zero F1 scores to the average and
-so penalises $\tau$ for a reason unrelated to prediction quality. Correcting this moved our
-selected $\tau$ on S1 from 0.15 to 0.20 and the resulting score by $+0.0001$. The
-conclusions below are therefore insensitive to the defect, which is worth more than the
-$\tau$ value itself.
+The selection metric is itself a trap. Against the default-label-set Macro-F1, $\tau$ is
+biased \emph{downward}: raising it makes the model predict rare types, adding their
+near-zero F1 scores to the average. Correcting this moved our S1 $\tau$ from 0.15 to 0.20
+and the score by $+0.0001$ --- the conclusions are insensitive to the defect, which is
+worth more than the $\tau$ value itself.
 
 \section{Experimental Setup}
 
@@ -329,31 +363,30 @@ checkpoint is written every epoch. Implementation is PyTorch and PyTorch
 Geometric~\cite{fey2019pyg}; molecular processing is RDKit; the baseline is
 \texttt{scikit-learn}.
 
-Two discipline rules are enforced throughout and are relevant to reading the tables. Every
-model, hyperparameter and $\tau$ is selected on validation data, and the test set is
-evaluated once per run. And variants that are to be compared against each other are
-trained to a \emph{fixed} epoch budget, for a reason quantified in
+Two rules are enforced throughout. Every model, hyperparameter and $\tau$ is selected on
+validation data, with the test set read once per run; and variants compared against each
+other are trained to a \emph{fixed} epoch budget, for the reason quantified in
 Section~\ref{sec:ablation}.
 
+\ifshort\else
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/collapse.pdf}
-\caption{The protocol decides the result. (a) Test Macro-F1 (occurring) for the GNN and
-the Morgan+RF baseline, each with its own validation-tuned prior adjustment; error bars are
-standard deviations over five drug partitions (transductive is one partition by design).
-The GNN's 0.134 lead when both drugs are seen becomes a deficit when one drug is unseen and
-vanishes when both are. (b) The same numbers as a percentage of each model's own
-transductive score. The deep model retains \emph{less} of its own ceiling than the shallow
-baseline at the first step away from transductive evaluation.}
+\caption{The protocol decides the result. (a) Test Macro-F1 (occurring), both models
+prior-adjusted; error bars are standard deviations over five drug partitions (transductive
+is one partition by design). (b) The same numbers as a percentage of each model's own
+transductive score: the deep model retains \emph{less} of its own ceiling.}
 \label{fig:collapse}
 \end{figure*}
+\fi
 
 \section{Results}
 
 \subsection{The GNN's advantage collapses when a drug is unseen}
 \label{sec:collapse}
 
-Table~\ref{tab:main} and Fig.~\ref{fig:collapse} are the main result. Reading the
+\ifshort Table~\ref{tab:main} is\else Table~\ref{tab:main} and
+Fig.~\ref{fig:collapse} are\fi{} the main result. Reading the
 prior-adjusted rows, which give each model its strongest reported form:
 
 \begin{itemize}
@@ -397,8 +430,8 @@ GNN & $\mathbf{0.962}$ & 0.695 & 0.444 \\
 The accuracy rows cut the same way, and are reported because they cut against our own
 model: in \emph{both} cold-start regimes the forest is the more accurate classifier. This
 is the square-root class weighting behaving as designed, trading head-class accuracy for
-tail-class recall. On S2 the baseline leads on every metric we compute, so there is no
-reading of S2 on which the GNN wins.
+tail-class recall. On S2 the baseline leads on every metric we compute, though no single
+lead is significant (Section~\ref{sec:power}); no metric we computed favours the GNN.
 
 \subsection{What five partitions can and cannot resolve}
 \label{sec:power}
@@ -436,7 +469,7 @@ on.
 
 The absolute numbers conflate two things: the task becoming harder, and one model losing
 something the other never had. Taking each model's own transductive score as its ceiling
-separates them (Fig.~\ref{fig:collapse}b):
+separates them\ifshort\else{} (Fig.~\ref{fig:collapse}b)\fi:
 
 \begin{center}
 \footnotesize
@@ -469,39 +502,24 @@ does so on all five partitions. That comparison is not the right one. Prior adju
 cheap, validation-only, inference-time correction; it gives the GNN nothing --- its
 square-root class weights already apply a similar correction during training --- but it
 gives the forest $+0.045$ on S1. The honest baseline is therefore the adjusted forest, and
-against it the result is parity (Table~\ref{tab:parity}).
-
-\begin{table}[t]
-\caption{S1 (both drugs unseen), per-partition test Macro-F1 (occurring). The paired mean
-difference is $-0.0012 \pm 0.0253$.}
-\label{tab:parity}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccccc|c}
-\toprule
-Partition & 0 & 1 & 2 & 3 & 4 & mean \\
-\midrule
-GNN & 0.361 & 0.346 & 0.275 & 0.322 & 0.265 & 0.314 \\
-RF, +adj & 0.326 & 0.345 & 0.275 & 0.328 & 0.301 & 0.315 \\
-\midrule
-GNN $-$ RF & $+$0.035 & $+$0.001 & $+$0.000 & $-$0.006 & $-$0.037 & $-$0.001 \\
-\bottomrule
-\end{tabular}
-\end{table}
+against it the result is parity. Per-partition test Macro-F1 (occurring), GNN against
+adjusted forest, is 0.361/0.326, 0.346/0.345, 0.275/0.275, 0.322/0.328 and 0.265/0.301 on
+partitions 0--4, for means of 0.314 and 0.315 and a paired difference of
+$-0.0012 \pm 0.0253$.
 
 The difference between the means is 0.001 while the per-partition differences span 0.07, so
-neither model can be said to lead; the GNN is ahead on three partitions of five, and the
+neither model can be said to lead: the GNN is ahead on two partitions, behind on two and
+level on one (partition 2, $+0.0002$), and the
 95\% confidence interval on the paired difference is $[-0.033, +0.030]$
 (Section~\ref{sec:power}). The adjusted forest additionally has the lower across-partition
 variance ($\pm0.027$ against $\pm0.043$), so the GNN is not the more reliable of the two in
 this regime either.
 
-Two observations follow. First, a 1.57M-parameter cross-attention graph network does not
-beat concatenated fingerprints and a Random Forest when both drugs are new --- which is the
-setting the whole enterprise is motivated by. Second, any single-partition cold-start
-comparison on this dataset decided by a margin under 0.05 is uninformative, because the
-partition variance alone is of that size.
+Two observations follow. A 1.57M-parameter cross-attention graph network does not beat
+concatenated fingerprints and a Random Forest when both drugs are new, the setting the
+whole enterprise is motivated by; and any single-partition cold-start comparison on this
+dataset decided by a margin under 0.05 is uninformative, because the partition variance
+alone is of that size.
 
 \subsection{Per-class agreement by protocol}
 \label{sec:perclass}
@@ -513,9 +531,10 @@ computed per-class F1 for both models under each protocol and counted which mode
 class favours (Table~\ref{tab:perclass}).
 
 \begin{table}[t]
-\caption{Per-class comparison. A class ``favours'' whichever model has the higher F1 on it;
-ties are excluded from the percentage. $\Delta$F1 is the mean per-class difference,
-GNN $-$ RF, within each frequency group.}
+\caption{Per-class comparison. A class ``favours'' whichever model has the higher F1 on it.
+Ties are counted in the denominator, against the GNN: there are 9 transductively, 5 on S2
+and 15 on S1, and excluding them the first two figures become 93\% and 38\%. $\Delta$F1 is
+the mean per-class difference, GNN $-$ RF, within each frequency group.}
 \label{tab:perclass}
 \centering
 \footnotesize
@@ -549,10 +568,12 @@ chemical insight would look like.
 A sharper test of the same hypothesis: if the GNN's edge comes from having seen a drug many
 times, the edge should grow with the number of training pairs that drug appeared in. We
 stratified each test set into quartiles by the training-pair count of the test pair's
-\emph{seen} drug (Table~\ref{tab:fam}). On S2 exactly one drug is seen, so this is
+\emph{seen} drug\ifshort\else{} (Table~\ref{tab:fam})\fi. On S2 exactly one drug is seen,
+so this is
 unambiguous; on transductive both are seen, and we take the less familiar of the two, a
 pair being only as familiar as its weaker drug.
 
+\ifshort\else
 \begin{table}[t]
 \caption{Test accuracy by familiarity quartile of the seen drug, measured as its
 training-pair count (on transductive, the less familiar of the two drugs). ``Edge'' is
@@ -579,17 +600,24 @@ Q4 (most familiar) & 54{,}691 & 311--546 & $-$0.036 & $+$0.019 \\
 \bottomrule
 \end{tabular}
 \end{table}
+\fi
 
 Transductively the GNN's accuracy edge is monotone in familiarity, rising from $+0.063$ in
-the least familiar quartile to $+0.114$ in the most, and the pair-level rank correlation
+the least familiar quartile to $+0.114$ in the most. The pair-level rank correlation
 between a drug's training-pair count and the GNN being right where the forest is wrong is
-positive and highly significant ($\rho = +0.060$, $p \approx 10^{-31}$, $n = 38{,}198$).
-The more often the model has seen a drug, the larger its advantage over a model that cannot
-remember drugs at all.
+positive but small: $\rho = +0.060$, where $p \approx 10^{-31}$ reflects $n = 38{,}198$
+rather than the size of the effect. The direction is what the memorisation account
+predicts; the magnitude is modest, and we claim no more than the direction. The Macro-F1
+form of the edge is not monotone --- it peaks at $+0.232$ in Q3 --- because each
+quartile's Macro-F1 is averaged over the classes occurring \emph{within that quartile},
+and those label sets differ. That is Section~\ref{sec:metric}'s ambiguity in our own
+table, so the monotone claim is made for accuracy, which is comparable across quartiles.
 
 On S2 the GNN's accuracy edge is negative in every quartile and essentially flat in
 familiarity ($\rho = +0.005$). Familiarity with one partner buys nothing once the other
-partner is novel. Taken together with Section~\ref{sec:perclass}, this makes the mechanism
+partner is novel. The Macro-F1 column is slightly positive in the three more familiar
+quartiles, but for the reason just given it is not comparable across quartiles and we read
+no trend into it. Taken together with Section~\ref{sec:perclass}, this makes the mechanism
 specific: the model exploits having seen \emph{both} drugs, not either one --- consistent
 with having learned pair-level interaction structure rather than per-drug chemistry.
 
@@ -605,14 +633,16 @@ co-attention readout. Both were ablated on the transductive protocol --- the reg
 the GNN leads by 0.134, and therefore the regime where architecture has the best chance of
 showing an effect.
 
+\ifshort\else
 As first run, with early stopping, the full model appeared to beat mean pooling by
-$+0.0129$ validation Macro-F1. That number is an artefact of the stopping rule. Best-epoch
-validation is a \emph{maximum over however many epochs a run survived}, and this validation
-plateau is noisy: standard deviation 0.0078 over epochs 25--63, with a total range of
-0.0305. The full model's early stopping let it draw its maximum from 29 more epochs than
-mean pooling received, which resampling the plateau puts at roughly $+0.005$ bought by
-training longer with nothing changed.
+$+0.0129$ validation Macro-F1 --- an artefact of the stopping rule. Best-epoch validation
+is a \emph{maximum over however many epochs a run survived}, and the plateau is noisy
+(sd 0.0078 over epochs 25--63, range 0.0305). Early stopping let the full model draw its
+maximum from 29 more epochs than mean pooling received, worth roughly $+0.005$ on a
+resampling of the plateau with nothing changed.
+\fi
 
+\ifshort\else
 Retrained to a fixed 63 epochs with early stopping disabled, so that every variant's
 maximum is drawn from the same number of draws (Table~\ref{tab:ablation}), co-attention's
 apparent $+0.0129$ becomes $+0.0031$ --- roughly 0.4 standard deviations of the plateau.
@@ -638,13 +668,22 @@ No bipartite \texttt{GATConv} & 0.9488 ($-$0.0031) & 0.9413 ($-$0.0092) & \textb
 \bottomrule
 \end{tabular}
 \end{table}
+\fi
 
-\textbf{Neither distinctive component has a measurable effect on transductive
-performance.} That inter-molecular message passing contributes nothing measurable is worth
-stating plainly, because cross-drug attention is the defining idea of this architecture
-family. Mean pooling fits the training set slightly less well (final training loss 0.0422
-against 0.0340) and generalises identically, which suggests that the extra capacity
-co-attention provides is spent on memorising rather than on anything that transfers.
+\ifshort At a fixed 63-epoch budget with early stopping disabled, the co-attention readout
+is worth $+0.0031$ validation Macro-F1 ($-0.0004$ test) and is beaten by mean pooling on 25
+of 63 matched epochs.
+
+\fi\textbf{Neither distinctive component has an effect we can resolve at one partition.}
+Removing the bipartite layer costs 0.0092 test Macro-F1, which is not zero; but it is one
+transductive partition, the validation plateau's own spread is of the same order
+(sd 0.0078, range 0.0305 over epochs 25--63), and the reduced model still beats the full
+one on 34 of 63 matched epochs. We therefore read these as unresolved rather than as
+confirmed nulls. That cross-drug attention --- the defining idea of this architecture
+family --- cannot be shown to help at this budget is worth stating plainly. Mean pooling
+fits the training set slightly less well (final training loss 0.0422 against 0.0340) and
+generalises identically, which suggests the extra capacity co-attention provides is spent
+on memorising rather than on anything that transfers.
 
 This supports the main result rather than denting it. If neither distinctive component is
 identifiable and the model still reaches 0.950 transductive, then 0.950 is a property of
@@ -653,30 +692,36 @@ the protocol rather than of the architecture.
 \section{Discussion}
 
 Three lines of evidence point the same way. The GNN's lead is broad across interaction
-types transductively and gone on S2; it grows monotonically with how often a drug was seen
-in training; and the architectural components that are supposed to produce cross-drug
-chemical reasoning are not identifiable at a matched training budget. We should be precise
-about their weights. The transductive familiarity trend is the strongest of the three,
-because it is a dose-response relationship within a single protocol rather than a
-comparison across protocols. The S2 panels of the per-class and familiarity analyses are
-corroboration rather than independent evidence: both are computed from the same S2
-predictions in which the baseline already leads, so they cannot fail to point the same way
-once that is true. The simplest account consistent with all three is that the
-transductive advantage is a memorised, pair-indexed lookup over a drug population the model
-has already met.
+types transductively and gone on S2; its accuracy edge grows monotonically with how often a
+drug was seen in training; and the architectural components that are supposed to produce
+cross-drug chemical reasoning are not identifiable at a matched training budget. We should
+be precise about their weights, because they are not equal and none isolates memorisation
+alone. The transductive familiarity trend is the most direct, being a dose-response
+relationship within a single protocol rather than a comparison across protocols, but the
+correlation it rests on is small (Section~\ref{sec:familiarity}). The S2 panels of the
+per-class and familiarity analyses are corroboration rather than independent evidence:
+both are computed from the same S2 predictions in which the baseline already leads, so they
+cannot fail to point the same way once that is true. The ablations are weakest --- a
+component removable without loss shows the cross-drug machinery is not doing necessary
+work, which memorisation predicts but so does a merely redundant parameterisation. The
+simplest account consistent with all three is that the transductive advantage is a
+memorised, pair-indexed lookup over a drug population the model has already met, an
+account these results support rather than prove.
 
-This is not an argument that graph neural networks cannot help with DDI prediction. It is
-an argument about what the current evidence establishes. On the protocol the field mostly
-reports, a model can obtain a 0.134 Macro-F1 advantage that transfers to no novel drug at
-all --- and the published number carries no indication of this, because the protocol that
-would reveal it is not run.
+\ifshort\else
+This is not an argument that graph neural networks cannot help with DDI prediction, but
+about what the current evidence establishes: on the protocol the field mostly reports, a
+model can obtain a 0.134 Macro-F1 advantage that transfers to no novel drug at all, and the
+published number carries no indication of this, because the protocol that would reveal it
+is not run.
+\fi
 
 We therefore suggest three practices, none of them expensive:
 
 \begin{enumerate}
 \item \textbf{Report at least one drug-disjoint protocol} alongside any transductive
 result. S2 is the more informative of the two: it preserves most of the data (84\% of pairs
-here, against 44\% for S1), the collapse is already decisive there, and model differences
+here, against 44\% for S1), the collapse is already fully visible there, and differences
 remain measurable rather than being swamped by variance.
 \item \textbf{Report multiple drug partitions with standard deviations.} Cold-start scores
 on this dataset move by $\pm0.03$--$0.04$ across partitions, which exceeds most claimed
@@ -685,11 +730,13 @@ improvements --- including the one we would otherwise have claimed ourselves.
 The default label set in common use can be improved by predicting fewer rare classes.
 \end{enumerate}
 
+\ifshort\else
 We would add a fourth for benchmark papers: compare against a \emph{prior-adjusted} shallow
 baseline. Logit adjustment is a few lines of inference-time code with one validation-tuned
 scalar, and it moved our fingerprint forest from clearly behind to level with the GNN on
 full cold start. A long-tailed benchmark evaluated against an unadjusted shallow baseline
 overstates the deep model's margin.
+\fi
 
 \section{Limitations}
 
@@ -705,23 +752,27 @@ underpowered against small differences (Section~\ref{sec:power}): we can say the
 ahead on S2. More partitions would sharpen that, and we would rather report the interval
 than the point estimate alone.
 
+\ifshort\else
 \textbf{One architecture family.} We measure one GNN, albeit a representative recent one,
 against one shallow baseline. We do not claim a universal result about deep DDI models; the
 strength of the design is that the comparison is tightly controlled, not that it is broad.
+\fi
 
-\textbf{Transductive uses one partition.} It is reported as an upper bound, so the retention
-denominators carry no variance estimate. Both models share that same transductive split, so
-the \emph{comparison} of retention between them is unaffected.
+\ifshort\else
+\textbf{Transductive and the ablations use one partition.} Transductive is reported as an
+upper bound, so the retention denominators carry no variance estimate, though both models
+share that split and the retention \emph{comparison} is unaffected. For the ablations, ``no
+effect we can resolve'' is not ``no effect''; establishing either component as genuinely
+unnecessary would need several partitions, most usefully on S2 where the GNN's deficit
+lives.
+\fi
 
-\textbf{Ablations are one partition, one protocol.} ``No measurable effect on transductive
-performance'' is not ``no effect anywhere''. Establishing either component as genuinely
-unnecessary would require several partitions, most usefully on S2, where the GNN's deficit
-actually lives.
-
+\ifshort\else
 \textbf{The S1 parity result turns on prior adjustment.} Both models receive their own
 validation-tuned $\tau$ under all three protocols, so the comparison is symmetric; but the
 adjustment is worth $+0.045$ to the forest on S1 and little elsewhere, and a reader should
 treat that as the step that converts an apparent GNN win into parity.
+\fi
 
 \textbf{No cross-paper table.} Published cold-start Macro-F1 figures for this task are not
 reliably comparable with ours: the averaging label set is frequently unstated, negative
@@ -738,7 +789,7 @@ when one drug of a test pair is unseen, and is indistinguishable from it when bo
 Measured against its own ceiling it retains less than the shallow baseline does, so the part
 of its advantage that is lost first is the part that was never chemistry. Per-class
 agreement, a drug-familiarity stratification, and matched-budget ablations all point the same
-way. For a task whose motivation is the drug nobody has data on yet, the transductive
+way, though each is consistent with memorisation rather than decisive for it. For a task whose motivation is the drug nobody has data on yet, the transductive
 protocol is not a mild overestimate of performance --- it is a measurement of something
 else.
 
@@ -769,16 +820,22 @@ learnable size-adaptive molecular substructures,'' \emph{Briefings in Bioinforma
 vol.~23, no.~1, bbab441, 2022.
 
 \bibitem{mgddi}
-% Volume/pages not confirmed; title, authors, journal and DOI are.
+% Volume/pages from a library copy (J.C., 6 Dec 2026); not re-checked here.
 G.~Geng, L.~Wang, Y.~Xu, T.~Wang, W.~Ma, H.~Duan, J.~Zhang, and A.~Mao, ``MGDDI: a
 multi-scale graph neural networks for drug--drug interaction prediction,''
-\emph{Methods}, 2024, doi: 10.1016/j.ymeth.2024.05.010.
+\emph{Methods}, vol.~228, pp.~22--29, 2024, doi: 10.1016/j.ymeth.2024.05.010.
 
 \bibitem{autoddi}
-% Volume/issue/pages not confirmed; title, authors, journal and DOI are.
+% Volume/issue/pages from a library copy (J.C., 6 Dec 2026); not re-checked here.
 J.~Gao, Z.~Wu, R.~Al-Sabri, B.~M. Oloulade, and J.~Chen, ``AutoDDI: drug--drug interaction
 prediction with automated graph neural network,'' \emph{IEEE J.\ Biomed.\ Health
-Inform.}, 2024, doi: 10.1109/JBHI.2024.3349570.
+Inform.}, vol.~28, no.~3, pp.~1773--1784, 2024, doi: 10.1109/JBHI.2024.3349570.
+
+\bibitem{mdmddi}
+Y.~Wang, S.~Song, and Y.~Li, ``MDM-DDI: a drug--drug interaction prediction framework
+integrating multi-dimensional molecular features and memory-augmented networks,''
+\emph{Frontiers in Pharmacology}, vol.~17, art.~1951995, 2026,
+doi: 10.3389/fphar.2026.1951995.
 
 \bibitem{colddi}
 J.~Liang, C.~Zhao, D.~Wu, C.~Bu, Y.~Hong, X.~Zhu, and Y.~He, ``ColdDDI: evaluating

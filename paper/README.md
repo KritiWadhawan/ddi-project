@@ -2,7 +2,8 @@
 
 `main.tex` is a complete IEEE conference-format draft (`\documentclass[conference]{IEEEtran}`),
 two-column, 10pt, with every number already filled in from this repository's results. No
-placeholders in the results — only in the author block and the repository URL.
+placeholders in the results — only in the author block, the repository URL, and one
+incomplete reference (see below).
 
 ## Compiling
 
@@ -21,56 +22,122 @@ Overleaf does not need to run Python.
 
 Must fill in:
 
-- `[Institution]`, `[City]`, `[email]` in the author block (two authors).
-- `[repository URL]` in the Data and Code Availability section.
+- `[Institution]`, `[City]`, `[email]` in the author block (two authors) — **J.C. is doing
+  this; do not touch the author block.**
+- `[repository URL]` in the Data and Code Availability section — **J.C. is doing this too.**
 
-All three previously unverified citations have been checked against their sources and are
-now correct. Two were wrong in more than the author list, so do not restore anything from
-an earlier draft:
+Nothing else is a placeholder. The `mdmddi` entry was incomplete on 6 Dec and is now
+complete (Frontiers in Pharmacology, vol. 17, art. 1951995, 2026).
 
-- **`autoddi`** — the title is "AutoDDI: Drug–Drug Interaction Prediction With Automated
-  Graph Neural Network", in **IEEE J. Biomed. Health Inform.** (2024),
-  doi 10.1109/JBHI.2024.3349570. The earlier entry said "differentiable … architecture
-  search" in IEEE/ACM TCBB. Both were wrong: the search is reinforcement-learning based,
-  not differentiable.
-- **`mgddi`** — journal is **Methods** (2024), doi 10.1016/j.ymeth.2024.05.010, not
-  Briefings in Bioinformatics as the earlier entry said.
+### Who edits main.tex
+
+Agreed 7 Dec: **K.W. edits the body** (Sections I–IX, tables, bibliography), **J.C. edits
+the author block and the repository URL only.** Don't both have Overleaf open on the same
+region; the body and the front matter don't overlap, so this is safe.
+
+### Citations
+
+All four cited DDI-specific works have now been checked against their sources. Two were
+originally wrong in more than the author list, so **do not restore anything from an earlier
+draft**:
+
+- **`autoddi`** — "AutoDDI: Drug–Drug Interaction Prediction With Automated Graph Neural
+  Network", **IEEE J. Biomed. Health Inform.**, vol. 28, no. 3, pp. 1773–1784, 2024,
+  doi 10.1109/JBHI.2024.3349570. An earlier entry said "differentiable … architecture
+  search" in IEEE/ACM TCBB. Both were wrong: the search is reinforcement-learning based.
+- **`mgddi`** — **Methods**, vol. 228, pp. 22–29, 2024, doi 10.1016/j.ymeth.2024.05.010, not
+  Briefings in Bioinformatics as an earlier entry said.
 - **`colddi`** — "ColdDDI: Evaluating Knowledge Utilization in Cold-Start Drug–Drug
-  Interaction Prediction", Liang et al., **NeurIPS 2026** (poster), arXiv:2610.05590,
-  submitted 4 Oct 2026.
+  Interaction Prediction", Liang et al., **NeurIPS 2026** (poster), arXiv:2610.05590.
+- **`mdmddi`** — Y. Wang, S. Song, Y. Li, "MDM-DDI: a drug–drug interaction prediction
+  framework integrating multi-dimensional molecular features and memory-augmented
+  networks", **Frontiers in Pharmacology**, vol. 17, art. 1951995, 2026,
+  doi 10.3389/fphar.2026.1951995. Authors and venue verified from the Frontiers article
+  page; its cold-start figures (86 types, 20% drug hold-out, both-unseen Macro-F1 0.495,
+  SSI-DDI 0.460) are from J.C.'s reading of the paper.
 
-Two small things still unconfirmed, both cosmetic: volume/issue/page numbers for `mgddi`
-and `autoddi`. The IEEE and Elsevier pages are gated and would not load. Add them from a
-library proxy if you have one.
+Volume and page numbers for `mgddi` and `autoddi` came from J.C.'s library copies on
+6 Dec 2026 and have not been re-checked here; the bibliography carries that provenance in a
+comment. Everything else in those two entries was verified directly.
 
-One factual correction this turned up, already applied to Section II: ColdDDI's DeepDDI
-result is **not** the best both-unseen AUC of the eight baselines, as an earlier draft
-said. DeepDDI (0.672) beats SSI-DDI, HDN-DDI, TIGER and MKG-FENN, but DSN-DDI (0.711) and
-EmerGNN (0.707) beat DeepDDI. Those AUC values come from a summary of ColdDDI's Table 3
-rather than the table read directly — **check them against the PDF before relying on the
-exact numbers.** The claim in our text ("outperforms several of the graph models … though
-two score higher still") is safe either way.
+### ColdDDI's baseline AUCs — now verified
 
-## Page budget
+Section II states that ColdDDI's DeepDDI result is **not** the best both-unseen AUC of its
+eight baselines. All eight values have been checked against the PDF by J.C.:
 
-**Estimated at roughly 6.3 pages against a 6-page target, so expect to trim once.** That
-breaks down as 4.6 pages of body text, six small tables, two in-text tables, one
-double-column figure and 17 references. The estimate is arithmetic from a word count —
-nobody has compiled this — so treat the first Overleaf build as the real number.
+| Model | Both-unseen AUC |
+|---|---|
+| DSN-DDI | 0.711 |
+| EmerGNN | 0.707 |
+| **DeepDDI** | **0.672** |
+| TextDDI | 0.658 (added 7 Dec; we had missed it) |
+| HDN-DDI | 0.645 |
+| TIGER | 0.630 |
+| SSI-DDI | 0.627 |
+| MKG-FENN | 0.563 |
 
-If it overflows, trim in this order. Each item is self-contained and none carries a result:
+So DeepDDI beats **five of the seven others** and loses to DSN-DDI and EmerGNN. That is what
+the text now says. An earlier draft claimed DeepDDI was best of the eight, which was false;
+an intermediate version said "several … though two score higher", which was true but vaguer
+than the verified numbers allow.
 
-1. The majority-class row of Table II (keep one sentence in the text instead).
-2. Collapse the `Mean ΔF1` rows of Table V from three to one (rare classes only).
-3. Table I's "Pairs retained" and "Classes present in test" rows — both are restated in
-   the surrounding text.
-4. The last paragraph of Section IV-A (why the 4-cell model was chosen over the 8-cell).
-5. The closing "ratio-based" paragraph of Section VI-C — one clause in the preceding
-   sentence does the same job.
+## Page budget — the real number is 8
 
-Do **not** trim: Table III (per-partition S1), the retention table in VI-C, the confidence
-intervals in VI-B, or any item in Limitations. Those are the paper's defence, and two of
-them exist specifically because a reviewer will ask.
+**J.C. compiled the 6 Dec version in Overleaf: it is 8 pages.** Every estimate written in
+this file before that was wrong, by about two pages. They were arithmetic from a word count,
+and the calibration they assumed (roughly 1,000 prose words per page) is too generous for
+IEEE 10pt two-column with this many floats; the compiled figure implies about **850 prose
+words per page**. Do not trust another estimate from this file. Compile.
+
+Current state: **4,949 prose words**, 5 floating tables, 1 double-column figure, 2 in-text
+tabulars, 18 references. The 7 Dec trim pass took out ~230 words of wording and folded the
+per-partition S1 table into a sentence — worth roughly **0.4 page in total**. So the paper
+is now around 7.6 pages, not 6.
+
+### The switch
+
+`main.tex` now carries a one-line page-length switch in the preamble:
+
+```latex
+\newif\ifshort
+\shortfalse    % full paper.  \shorttrue = the cut-down version.
+```
+
+Flip that one line and recompile. Both versions share the author block, the bibliography
+and every result, so **J.C.'s front-matter edits apply to both automatically** and there is
+no second file to keep in sync.
+
+`\shorttrue` drops, in this order:
+
+| Dropped | Why it is the safest thing to lose |
+|---|---|
+| **Fig. 1** | Panel (a) is Table II's numbers; panel (b) is the retention tabular in VI-C. Pure duplication |
+| **Table VI + the matched-budget narrative in VI-G** | By our own Discussion the ablations are the weakest of the three diagnostics. A one-sentence summary of the result stays |
+| **Table V** | VI-F's prose already quotes the quartile edges (+0.063 → +0.114) and the Q3 Macro-F1 peak |
+| Two restated rows of Table I | "Pairs retained" and "Classes present in test" are both in the surrounding text |
+| The substructure-models paragraph of §II | Replaced by one sentence that still cites SSI-DDI, GMPNN-CS, MGDDI and AutoDDI |
+| The leakage paragraph and the "two consequences" paragraph of §III | Supporting detail, not results |
+| The closing line of §I, the second paragraph of §VII, the fourth recommended practice | Rhetoric, not evidence |
+| Three of the seven Limitations items | The power item, the one-dataset item, the no-cross-paper-table item and the metric item all stay |
+
+Nothing in the short version is a number the long version reports and it does not: every
+result survives, and no `\ref` dangles in either state (checked mechanically).
+
+### Why trimming by wording did not work
+
+Sentence-level compression across nine sections bought 0.27 of a page. There is no two
+pages of fat in this draft, which is why the switch drops whole blocks instead.
+
+**Both page counts are still unmeasured.** Compile once with `\shortfalse` and once with
+`\shorttrue` and record both numbers here. Expect roughly 7.8 and 6.4 on the calibration
+back-derived from the 8-page compile, but that calibration has been wrong twice, so treat
+both figures as unknown until the build says otherwise. If `\shorttrue` lands above 6, the
+next candidates are Table I (its sizes are all restated in the text) and the Conclusion.
+
+Do **not** cut, in either version: the confidence intervals in VI-B, the retention tabular
+in VI-C, the MDM-DDI / ColdDDI-multi-class paragraph in §II, the Macro-F1 label-set
+discussion in III-C, or the power item in Limitations. Those exist because a reviewer will
+ask, and two of them exist because a co-author already did.
 
 ## What each number traces back to
 
@@ -79,12 +146,22 @@ them exist specifically because a reviewer will ask.
 | Table I | `results/split_stats.csv` |
 | Table II, Fig. 1 | `results/gnn_metrics.csv`, `results/baseline_metrics.csv`, `results/adjusted_rf_metrics.csv`, `results/adjusted_{gnn,rf}_metrics_{S2,transductive}.csv`, summarised in `results/task2_summary.csv` |
 | §VI-B confidence intervals | `results/significance.txt`, produced by `src/significance.py` |
-| Table III | `results/adjusted_rf_metrics.csv` and `results/gnn_metrics.csv`, narrated in `results/protocol_collapse.md` |
-| Table IV | `results/per_class_gap.csv` (from `results/per_class_f1.csv` and `results/per_class_f1_rf.csv`) |
+| §VI-D per-partition S1 figures (was Table III, folded into text 7 Dec) | `results/adjusted_rf_metrics.csv` and `results/adjusted_gnn_metrics_S1.csv`. Per-partition GNN − RF is +0.0346, +0.0014, **+0.0002**, −0.0056, −0.0365: ahead on two, behind on two, level on partition 2. The old wording "ahead on three of five" counted that +0.0002 as a win |
+| Table IV | `results/per_class_gap.csv` (from `results/per_class_f1.csv` and `results/per_class_f1_rf.csv`). Ties are in the denominator: 9 transductive, 5 on S2, 15 on S1, so 70/84 = 83% and 31/86 = 36%. Excluding ties gives 93% and 38%. The caption said ties were excluded, which was wrong, and is fixed |
 | Table V | `results/drug_familiarity.txt`, transductive and S2 panels. The S1 panel is undefined — both drugs are unseen, so the familiarity count is constant — and `src/drug_familiarity.py` now skips it |
 | Table VI | `results/protocol_collapse.md` (matched-budget ablations) |
 | Metric and τ discussion | `results/logit_adjustment.md` |
+| §II, MDM-DDI and ColdDDI multi-class figures | **Not from this repo.** J.C.'s reading of MDM-DDI's Table 3 (86 types, 20% drug hold-out, 5 seeds, both-unseen Macro-F1 0.495, SSI-DDI 0.460) and of ColdDDI's multi-class extension (Appendix B.4: 215 types, a fine-tuned Llama-3.2-1B only, no shallow baseline, both-unseen Macro-F1 0.036). The SSI-DDI incomparability claim beside them *is* ours and is sourced: see the Task 3 box in `PHASE_4_AND_5.md`. The "roughly 59%" training-drug fraction we contrast against MDM-DDI's 80% is ours: 997–1,006 of 1,705 drugs occur in a cold-start training pair, per `results/drug_familiarity.txt` |
 
-Every file named above is in the repository. The scripts that produce them are
-`src/rf_per_class.py`, `src/plot_per_class.py`, `src/adjust_rf.py` and
-`src/drug_familiarity.py`.
+Every repo file named above is present. The scripts that produce them are
+`src/rf_per_class.py`, `src/plot_per_class.py`, `src/adjust_rf.py`,
+`src/drug_familiarity.py` and `src/significance.py`.
+
+## Note on the familiarity table (Table V)
+
+The Macro-F1 edge column is **not comparable across quartiles**: `src/drug_familiarity.py`
+computes it with `labels=np.unique(z.y)` per bin per seed, so each quartile is averaged over
+the classes that occur within that quartile. This is why the transductive Macro-F1 edge
+peaks in Q3 (+0.232) rather than Q4 (+0.178) while the accuracy edge rises monotonically.
+Section VI-F says so, and the monotonicity claim in the paper is made for accuracy only.
+Do not restate it for Macro-F1.

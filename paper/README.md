@@ -145,7 +145,17 @@ times), the closing sentence of the power limitation, the restated 84%/44% figur
 and tightened wording in the abstract, the Conclusion and Data and Code Availability. No
 table was touched and no result was removed.
 
-**If it still spills by a line or two**, the next cuts in order, each applicable without
+That pass worked: the short version compiled at **6 pages** on 8 Dec.
+
+**Keeping it there.** The 8 Dec review pass added 82 words of hedging, which is about nine
+column lines and would have pushed the references straight back onto page 7. They were paid
+for in the same commit by compressing the two paragraphs the hedges landed in, shortening
+Table II's caption, and deleting VI-C's closing "ratio-based" paragraph, which the rewritten
+VI-B paragraph now says. Net change to the short version: **+6 words**. Any future pass that
+adds wording has to do the same arithmetic — the short version has roughly one line of slack,
+not more.
+
+**If it ever spills by a line or two**, the next cuts in order, each applicable without
 waiting on anyone: the `ColdDDI` clause in the "One dataset" limitation; the "Drug
 partitions (seeds)" row of Table I; the second sentence of practice 3 in §VII.
 
